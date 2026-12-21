@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omadni sinab ko'r!</title>
+
+  <!-- Tailwind CSS (CDN orqali ulanadi, o'rnatish shart emas) -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+
+<body class="bg-indigo-50 flex justify-center p-4 pt-10 font-sans">
+
+  <!-- ===== HTML + Tailwind: sahifa tuzilishi ===== -->
+  <main class="bg-white w-full max-w-md p-6 rounded-2xl shadow-lg text-center">
+    <h1 class="text-3xl font-bold mb-4">🎲 Omadni sinab ko'r!</h1>
+
+    <!-- Ball va rekord -->
+    <div class="flex justify-around text-xl">
+      <p>Ball: <span id="score" class="font-bold text-indigo-600">0</span></p>
+      <p>Rekord: <span id="best" class="font-bold text-amber-500">0</span></p>
+    </div>
+
+    <!-- QUTI: topshiriq shu yerda chiqadi -->
+    <div id="taskBox" class="min-h-[80px] my-4 p-4 bg-yellow-100 rounded-xl text-lg flex items-center justify-center">
+      Topshiriq olish uchun tugmani bos
+    </div>
+
+    <!-- TUGMALAR -->
+    <button id="newBtn" class="px-5 py-2 m-1 rounded-lg bg-indigo-600 text-white text-base hover:bg-indigo-700">
+      Topshiriq ber
+    </button>
+    <button id="doneBtn" disabled class="px-5 py-2 m-1 rounded-lg bg-green-600 text-white text-base hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
+      Bajardim ✅
+    </button>
+  </main>
+
+  <!-- ===== JavaScript: o'yin mantig'i ===== -->
+  <script>
+    // 1) RO'YXAT (massiv): 12 ta topshiriq
+    const tasks = [
+      "10 ta o'tirib-turish qil",
+      "Bir stakan suv ich",
+      "Xonangni 5 daqiqa yig'ishtir",
+      "Do'stingga yaxshi so'z yoz",
+      "20 soniya plank tur",
+      "Bugun o'rgangan bir narsangni ayt",
+      "5 daqiqa kitob o'qi",
+      "Derazani ochib, 10 marta chuqur nafas ol",
+      "Bitta yangi inglizcha so'z yodla",
+      "Oyingga yordam ber",
+      "Telefoningni 10 daqiqa qo'yib tur",
+      "Kichik bir rasm chiz"
+    ];
+
+    // 2) O'ZGARUVCHILAR
+    let score = 0;
+    let best = 0;
+    try { best = Number(localStorage.getItem("best")) || 0; } catch (e) {}
+    let taskGiven = false; // topshiriq berilganmi?
+    let taskDone = false;  // shu topshiriq bajarildimi?
+
+    // 3) QUTILAR (HTML elementlarini topamiz)
+    const taskBox = document.getElementById("taskBox");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const newBtn = document.getElementById("newBtn");
+    const doneBtn = document.getElementById("doneBtn");
+
+    bestEl.textContent = best;
+
+    // 4) BOSISH: "Topshiriq ber"
+    newBtn.addEventListener("click", function () {
+      const index = Math.floor(Math.random() * tasks.length); // tasodifiy nomer
+      taskBox.textContent = tasks[index];                     // qutiga yozamiz
+      taskGiven = true;
+      taskDone = false;
+      doneBtn.disabled = false;
+    });
+
+    // 5) BOSISH: "Bajardim"
+    doneBtn.addEventListener("click", function () {
+      if (taskGiven && !taskDone) {   // SHART 1: bitta topshiriqqa faqat 1 ball
+        score = score + 1;
+        scoreEl.textContent = score;
+
+        if (score > best) {           // SHART 2: yangi rekordmi?
+          best = score;
+          bestEl.textContent = best;
+          try { localStorage.setItem("best", best); } catch (e) {}
+        }
+
+        taskDone = true;
+        doneBtn.disabled = true;
+      }
+    });
+  </script>
+</body>
+</html>
